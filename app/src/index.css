@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 240 5.9% 10%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 240 5.9% 10%;
+    --radius: 0.625rem;
+
+    /* TEX-TILE brand tokens */
+    --color-linen: #E7D6C3;
+    --color-bordeaux: #590800;
+    --color-sage: #628560;
+    --color-peach: #EFAF85;
+    --color-teal: #055152;
+    --color-linen-dark: #2C2420;
+    --color-bordeaux-light: #8B3A2A;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    font-weight: 400;
+    color: #000000;
+    background-color: #FFFFFF;
+    overflow-x: hidden;
+  }
+
+  * {
+    @apply border-border;
+  }
+}
+
+@layer components {
+  /* Display typography */
+  .font-display {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 400;
+  }
+
+  .font-display-italic {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 400;
+    font-style: italic;
+  }
+
+  /* Caption style */
+  .text-caption {
+    font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    font-weight: 500;
+    font-size: clamp(10px, 0.8vw, 13px);
+    letter-spacing: 0.2em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  /* Nav link style */
+  .text-nav {
+    font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    font-weight: 400;
+    font-size: clamp(12px, 1vw, 15px);
+    letter-spacing: 0.25em;
+    line-height: 1.0;
+    text-transform: uppercase;
+  }
+
+  /* Content padding */
+  .content-padding {
+    padding-left: clamp(24px, 4vw, 80px);
+    padding-right: clamp(24px, 4vw, 80px);
+  }
+
+  /* Section padding */
+  .section-padding {
+    padding-top: clamp(120px, 16vh, 200px);
+    padding-bottom: clamp(120px, 16vh, 200px);
+  }
+
+  .section-padding-mobile {
+    padding-top: clamp(60px, 10vh, 100px);
+    padding-bottom: clamp(60px, 10vh, 100px);
+  }
+
+  /* Splitting.js base styles */
+  .word,
+  .char {
+    display: inline-block;
+  }
+
+  .splitting .word,
+  .splitting .char {
+    will-change: transform, opacity;
+  }
+
+  /* WebGL canvas base */
+  .webgl-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+
+  /* Gallery image transition */
+  .gallery-image {
+    will-change: transform, opacity;
+  }
+}
