@@ -122,10 +122,22 @@
     width: 100%;
     height: 100%;
     z-index: 0;
+    contain: strict;
   }
 
   /* Gallery image transition */
   .gallery-image {
     will-change: transform, opacity;
+  }
+
+  /* Section performance hints */
+  section {
+    contain: paint;
+  }
+
+  /* Fix for heavy blurs or effects if any */
+  .blur-load {
+    backdrop-filter: blur(0);
+    transition: backdrop-filter 0.5s ease;
   }
 }

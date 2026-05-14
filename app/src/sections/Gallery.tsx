@@ -31,18 +31,22 @@ export default function Gallery() {
   const imagesRef = useRef<(HTMLDivElement | null)[]>([]);
   const textsRef = useRef<(HTMLDivElement | null)[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
+  const activeIndexRef = useRef(0);
 
   useEffect(() => {
     if (!sectionRef.current || !stickyRef.current) return;
 
-    const triggers: ScrollTrigger[] = [];
+    // Create quickSetters for better performance
+    const imageOpacitySetters = imagesRef.current.map(img => img ? gsap.quickSetter(img, "opacity") : null);
+    const imageScaleSetters = imagesRef.current.map(img => img ? gsap.quickSetter(img, "scale") : null);
+    const textOpacitySetters = textsRef.current.map(text => text ? gsap.quickSetter(text, "opacity") : null);
+    const textYSetters = textsRef.current.map(text => text ? gsap.quickSetter(text, "y", "px") : null);
 
-    // Main scroll trigger
     const mainTrigger = ScrollTrigger.create({
       trigger: sectionRef.current,
       start: 'top top',
       end: 'bottom bottom',
-      scrub: 1,
+      scrub: true,
       onUpdate: (self) => {
         const progress = self.progress;
         const totalSteps = galleryItems.length;
@@ -50,50 +54,47 @@ export default function Gallery() {
         const currentStep = Math.min(Math.floor(progress / stepProgress), totalSteps - 1);
         const localProgress = (progress - currentStep * stepProgress) / stepProgress;
 
-        if (currentStep !== activeIndex) {
+        if (currentStep !== activeIndexRef.current) {
+          activeIndexRef.current = currentStep;
           setActiveIndex(currentStep);
         }
 
-        // Update images
-        imagesRef.current.forEach((img, i) => {
-          if (!img) return;
-          if (i === currentStep) {
-            img.style.opacity = String(1 - localProgress * 0.7);
-            img.style.transform = `scale(${1 + localProgress * 0.1})`;
-          } else if (i === currentStep + 1 && currentStep < totalSteps - 1) {
-            img.style.opacity = String(0.3 + localProgress * 0.7);
-            img.style.transform = `scale(${1.1 - localProgress * 0.1})`;
-          } else if (i < currentStep) {
-            img.style.opacity = '0.3';
-            img.style.transform = 'scale(1.1)';
-          } else {
-            img.style.opacity = '0.3';
-            img.style.transform = 'scale(1.1)';
-          }
-        });
+        // Update images and texts using quickSetters
+        for (let i = 0; i < totalSteps; i++) {
+          const imgOpacity = imageOpacitySetters[i];
+          const imgScale = imageScaleSetters[i];
+          const txtOpacity = textOpacitySetters[i];
+          const txtY = textYSetters[i];
 
-        // Update texts
-        textsRef.current.forEach((text, i) => {
-          if (!text) return;
           if (i === currentStep) {
-            text.style.opacity = String(1 - localProgress);
-            text.style.transform = `translateY(${-localProgress * 40}px)`;
-          } else if (i === currentStep + 1 && currentStep < totalSteps - 1) {
-            text.style.opacity = String(localProgress);
-            text.style.transform = `translateY(${(1 - localProgress) * 60}px)`;
+            imgOpacity?.(1 - localProgress * 0.7);
+            imgScale?.(1 + localProgress * 0.1);
+            txtOpacity?.(1 - localProgress);
+            txtY?.(-localProgress * 40);
+          } else if (i === currentStep + 1) {
+            imgOpacity?.(0.3 + localProgress * 0.7);
+            imgScale?.(1.1 - localProgress * 0.1);
+            txtOpacity?.(localProgress);
+            txtY?.((1 - localProgress) * 60);
+          } else if (i < currentStep) {
+            imgOpacity?.(0.3);
+            imgScale?.(1.1);
+            txtOpacity?.(0);
+            txtY?.(60);
           } else {
-            text.style.opacity = '0';
-            text.style.transform = 'translateY(60px)';
+            imgOpacity?.(0.3);
+            imgScale?.(1.1);
+            txtOpacity?.(0);
+            txtY?.(60);
           }
-        });
+        }
       },
     });
-    triggers.push(mainTrigger);
 
     return () => {
-      triggers.forEach((t) => t.kill());
+      mainTrigger.kill();
     };
-  }, [activeIndex]);
+  }, []); // Empty dependency array is key!
 
   const handleDotClick = (index: number) => {
     if (!sectionRef.current) return;
@@ -129,6 +130,7 @@ export default function Gallery() {
               alt={item.name}
               className="w-full h-full object-cover"
               loading={index === 0 ? 'eager' : 'lazy'}
+              decoding="async"
             />
             {/* Dark overlay for text readability */}
             <div

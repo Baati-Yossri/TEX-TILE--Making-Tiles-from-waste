@@ -177,6 +177,7 @@ export default function Problem() {
               alt="Textile waste in a Tunisian workshop"
               className="w-full h-full object-cover"
               loading="lazy"
+              decoding="async"
             />
           </div>
         </div>

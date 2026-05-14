@@ -211,6 +211,7 @@ export default function Transformation() {
                     alt={step.imageAlt}
                     className="w-full h-full object-cover"
                     loading="lazy"
+                    decoding="async"
                   />
                 </div>
               </div>

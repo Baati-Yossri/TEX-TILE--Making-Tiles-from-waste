@@ -1,13 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { useLenis } from '@/hooks/useLenis';
 import Navigation from '@/components/Navigation';
 import Hero from '@/sections/Hero';
-import Problem from '@/sections/Problem';
-import Transformation from '@/sections/Transformation';
-import Gallery from '@/sections/Gallery';
-import Architecture from '@/sections/Architecture';
-import Philosophy from '@/sections/Philosophy';
-import Footer from '@/sections/Footer';
+
+// Lazy load sections below the fold
+const Problem = lazy(() => import('@/sections/Problem'));
+const Transformation = lazy(() => import('@/sections/Transformation'));
+const Gallery = lazy(() => import('@/sections/Gallery'));
+const Architecture = lazy(() => import('@/sections/Architecture'));
+const Philosophy = lazy(() => import('@/sections/Philosophy'));
+const Footer = lazy(() => import('@/sections/Footer'));
 
 function App() {
   const [loaded, setLoaded] = useState(false);
@@ -16,51 +18,44 @@ function App() {
   useLenis();
 
   useEffect(() => {
-    // Wait for fonts and images
+    // Scroll to top on refresh to ensure smooth initial experience
+    window.scrollTo(0, 0);
+
+    // Optimized loader: only wait for fonts and the logo image
+    const criticalImages = ['/images/logo.png'];
+    
     const loadPromise = Promise.all([
       document.fonts.ready,
-      new Promise<void>((resolve) => {
-        const images = document.querySelectorAll('img');
-        if (images.length === 0) {
-          resolve();
-          return;
-        }
-        let loaded = 0;
-        images.forEach((img) => {
-          if (img.complete) {
-            loaded++;
-            if (loaded === images.length) resolve();
-          } else {
-            img.addEventListener('load', () => {
-              loaded++;
-              if (loaded === images.length) resolve();
-            });
-            img.addEventListener('error', () => {
-              loaded++;
-              if (loaded === images.length) resolve();
-            });
+      ...criticalImages.map(src => {
+        return new Promise<void>((resolve) => {
+          const img = new Image();
+          img.src = src;
+          if (img.complete) resolve();
+          else {
+            img.onload = () => resolve();
+            img.onerror = () => resolve();
           }
         });
-      }),
+      })
     ]);
 
     loadPromise.then(() => {
       // Fade out loader
       if (loaderRef.current) {
-        loaderRef.current.style.transition = 'opacity 0.6s ease';
+        loaderRef.current.style.transition = 'opacity 0.8s cubic-bezier(0.65, 0, 0.35, 1)';
         loaderRef.current.style.opacity = '0';
         setTimeout(() => {
           setLoaded(true);
-        }, 600);
+        }, 800);
       } else {
         setLoaded(true);
       }
     });
 
-    // Fallback: hide loader after 3 seconds
+    // Fallback: hide loader after 2.5 seconds
     const fallback = setTimeout(() => {
       setLoaded(true);
-    }, 3000);
+    }, 2500);
 
     return () => clearTimeout(fallback);
   }, []);
@@ -71,7 +66,7 @@ function App() {
       {!loaded && (
         <div
           ref={loaderRef}
-          className="fixed inset-0 z-[100] flex items-center justify-center"
+          className="fixed inset-0 z-[100] flex items-center justify-center pointer-events-none"
           style={{ backgroundColor: '#FFFFFF' }}
         >
           <div className="flex flex-col items-center gap-4">
@@ -91,17 +86,19 @@ function App() {
       )}
 
       {/* Main Content */}
-      <div className={loaded ? 'opacity-100' : 'opacity-0'} style={{ transition: 'opacity 0.3s ease' }}>
+      <div className={loaded ? 'opacity-100' : 'opacity-0'} style={{ transition: 'opacity 0.5s ease' }}>
         <Navigation />
         <main>
           <Hero />
-          <Problem />
-          <Transformation />
-          <Gallery />
-          <Architecture />
-          <Philosophy />
+          <Suspense fallback={<div className="h-[50vh]" />}>
+            <Problem />
+            <Transformation />
+            <Gallery />
+            <Architecture />
+            <Philosophy />
+            <Footer />
+          </Suspense>
         </main>
-        <Footer />
       </div>
     </>
   );

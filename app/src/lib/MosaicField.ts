@@ -86,6 +86,10 @@ export class MosaicField {
   targetMouseX: number;
   targetMouseY: number;
   animFrameId: number;
+  isVisible: boolean;
+  dummy: THREE.Object3D;
+  colorVec: THREE.Color;
+  observer: IntersectionObserver | null;
   handleMouseMove: (e: MouseEvent) => void;
   handleResize: () => void;
   animate: () => void;
@@ -108,9 +112,14 @@ export class MosaicField {
     this.scene.add(this.group);
     this.mouseX = 0;
     this.mouseY = 0;
-    this.targetMouseX = 0;
     this.targetMouseY = 0;
     this.animFrameId = 0;
+    this.isVisible = true;
+    this.dummy = new THREE.Object3D();
+    this.colorVec = new THREE.Color();
+    this.observer = null;
+
+    this.initObserver();
 
     this.handleMouseMove = (e: MouseEvent) => {
       this.mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
@@ -127,13 +136,15 @@ export class MosaicField {
 
     this.animate = () => {
       this.animFrameId = requestAnimationFrame(this.animate);
+      if (!this.isVisible) return;
+
       const time = this.clock.getElapsedTime();
       this.mouseX += (this.targetMouseX - this.mouseX) * 0.05;
       this.mouseY += (this.targetMouseY - this.mouseY) * 0.05;
 
       const instancedMesh = this.instancedMesh;
-      const dummy = new THREE.Object3D();
-      const colorVec = new THREE.Color();
+      const dummy = this.dummy;
+      const colorVec = this.colorVec;
 
       for (let i = 0; i < this.particles.length; i++) {
         const particle = this.particles[i];
@@ -168,7 +179,7 @@ export class MosaicField {
 
         const hue = (Math.sin(time * 0.2 + particle.phase) * 0.5 + 0.5);
         colorVec.setHSL(hue, 0.8, 0.6);
-        instancedMesh.setColorAt(i, new THREE.Color(colorVec.r, colorVec.g, colorVec.b));
+        instancedMesh.setColorAt(i, colorVec);
       }
 
       instancedMesh.instanceMatrix.needsUpdate = true;
@@ -192,6 +203,18 @@ export class MosaicField {
     window.addEventListener('resize', this.handleResize);
     this.createParticles();
     this.animate();
+  }
+
+  initObserver() {
+    this.observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          this.isVisible = entry.isIntersecting;
+        });
+      },
+      { threshold: 0.1 }
+    );
+    this.observer.observe(this.container);
   }
 
   createParticles() {
@@ -241,6 +264,9 @@ export class MosaicField {
   dispose() {
     window.removeEventListener('mousemove', this.handleMouseMove);
     window.removeEventListener('resize', this.handleResize);
+    if (this.observer) {
+      this.observer.disconnect();
+    }
     cancelAnimationFrame(this.animFrameId);
     this.renderer.dispose();
     this.scene.traverse((object) => {
